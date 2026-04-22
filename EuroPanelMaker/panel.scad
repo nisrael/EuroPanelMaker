@@ -7,6 +7,10 @@ use <components/pot_rd901f.scad>
 use <components/mounting_tab.scad>
 use <components/switch.scad>
 use <components/switch_sr16.scad>
+use <components/switch_dpdt.scad>
+use <components/switch_tactile.scad>
+use <components/switch_slide.scad>
+use <components/threaded_insert_block_m3.scad>
 use <components/key.scad>
 use <components/spacer.scad>
 use <components/speaker.scad>
@@ -77,6 +81,14 @@ leds_mm = [];
 jacks_mm = []; 
 switches_mm = [];
 switches_sr16_mm = [];
+switches_dpdt = [];
+switches_dpdt_mm = [];
+switches_tactile = [];
+switches_tactile_mm = [];
+switches_slide = [];
+switches_slide_mm = [];
+threaded_inserts = [];
+threaded_inserts_mm = [];
 labels_mm = [];
 keys_mm = [];
 rectangular_holes_mm = []; // [3, 100, x1, y1, x2, y2]
@@ -111,6 +123,7 @@ module generatePanel() {
 
     translate([panel_translate_x, 0, panel_translate_z])
     rotate([0, panel_rotate, 0])
+    union(){
     difference(){
         union(){
             translate([-margin, 0, 0])
@@ -119,6 +132,20 @@ module generatePanel() {
 
                 translate([0, rib_margin, -rib_thickness])
                 cube([w + margin * 2, panel_h - rib_margin * 2, rib_thickness]);
+            }
+
+            for (idx = [0 : len(threaded_inserts)]) {
+                if (threaded_inserts[idx]) {
+                    echo("THREADED INSERT:", idx = threaded_inserts[idx]);
+                    generate_threaded_insert_m3(threaded_inserts[idx], panel_w_unit * threaded_inserts[idx][0]);
+                }
+            }
+
+            for (idx = [0 : len(threaded_inserts_mm)]) {
+                if (threaded_inserts_mm[idx]) {
+                    echo("THREADED INSERT (mm):", idx = threaded_inserts_mm[idx]);
+                    generate_threaded_insert_m3(threaded_inserts_mm[idx], threaded_inserts_mm[idx][0]);
+                }
             }
         }
         
@@ -209,7 +236,49 @@ module generatePanel() {
                     generate_switches(switches_mm[idx], switches_mm[idx][0]);
                 }
             }
- 
+
+            for (idx = [0 : len(switches_dpdt)]) {
+                if (switches_dpdt[idx]) {
+                    echo("SWITCH DPDT:", idx = switches_dpdt[idx]);
+                    generate_switches_dpdt(switches_dpdt[idx], panel_w_unit * switches_dpdt[idx][0]);
+                }
+            }
+
+            for (idx = [0 : len(switches_dpdt_mm)]) {
+                if (switches_dpdt_mm[idx]) {
+                    echo("SWITCH DPDT (mm):", idx = switches_dpdt_mm[idx]);
+                    generate_switches_dpdt(switches_dpdt_mm[idx], switches_dpdt_mm[idx][0]);
+                }
+            }
+
+            for (idx = [0 : len(switches_tactile)]) {
+                if (switches_tactile[idx]) {
+                    echo("SWITCH TACTILE:", idx = switches_tactile[idx]);
+                    generate_switches_tactile(switches_tactile[idx], panel_w_unit * switches_tactile[idx][0]);
+                }
+            }
+
+            for (idx = [0 : len(switches_tactile_mm)]) {
+                if (switches_tactile_mm[idx]) {
+                    echo("SWITCH TACTILE (mm):", idx = switches_tactile_mm[idx]);
+                    generate_switches_tactile(switches_tactile_mm[idx], switches_tactile_mm[idx][0]);
+                }
+            }
+
+            for (idx = [0 : len(switches_slide)]) {
+                if (switches_slide[idx]) {
+                    echo("SWITCH SLIDE:", idx = switches_slide[idx]);
+                    generate_switches_slide(switches_slide[idx], panel_w_unit * switches_slide[idx][0]);
+                }
+            }
+
+            for (idx = [0 : len(switches_slide_mm)]) {
+                if (switches_slide_mm[idx]) {
+                    echo("SWITCH SLIDE (mm):", idx = switches_slide_mm[idx]);
+                    generate_switches_slide(switches_slide_mm[idx], switches_slide_mm[idx][0]);
+                }
+            }
+
              for (idx = [0 : len(keys)]) {
                 if (keys[idx]) {
                     echo("KEY:", idx = keys[idx]);
@@ -288,6 +357,20 @@ module generatePanel() {
             }
             
         }
+        }
+                    for (idx = [0 : len(switches_tactile)]) {
+                        if (switches_tactile[idx]) {
+                            echo("SWITCH TACTILE:", idx = switches_tactile[idx]);
+                            generate_switches_tactile_sticks(switches_tactile[idx], panel_w_unit * switches_tactile[idx][0]);
+                        }
+                    }
+
+                    for (idx = [0 : len(switches_tactile_mm)]) {
+                        if (switches_tactile_mm[idx]) {
+                            echo("SWITCH TACTILE (mm):", idx = switches_tactile_mm[idx]);
+                            generate_switches_tactile_sticks(switches_tactile_mm[idx], switches_tactile_mm[idx][0]);
+                        }
+                    }
     }
 
 }
@@ -426,7 +509,7 @@ module generate_extra_labels(params, width) {
     translate([width, params[1], panel_thickness - text_depth ])
     rotate([0, 0, params[3] ? params[3] : 0])
     linear_extrude(height = text_depth + 1)
-    text(params[2], font = label_font, size = label_font_size, halign = "center");
+    text(params[2], font = label_font, size = params[4] ? params[4] : label_font_size, halign = "center");
 }
 
 module generate_pots(params, width) {
@@ -483,6 +566,91 @@ module generate_switches(params, width){
     translate([width, params[1], component_depth])
     rotate([0, 0, params[4] ? params[4] : 0])
     #switch();
+
+    translate([width, params[1] + switch_label_distance, panel_thickness - text_depth])
+    linear_extrude(height = text_depth + 1)
+    text(params[2], font = label_font, size = switch_label_font_size, halign = "center", valign = "center");
+
+    translate([width, params[1] - switch_label_distance, panel_thickness - text_depth])
+    linear_extrude(height = text_depth + 1)
+    text(params[3], font = label_font, size = switch_label_font_size, halign = "center", valign = "center");
+}
+
+module generate_threaded_insert_m3(params, xpos) {
+    // params: [x, y]
+    // Block is centered at (xpos, y), glue face on panel back (z=0),
+    // extending behind panel with insert hole accessible from behind.
+    translate([xpos, params[1], 0])
+    threaded_insert_block_m3_panel();
+}
+
+module generate_switches_slide(params, width){
+    // params: [x, y, label, rotation]
+    // Slot is along X by default; use rotation=90 for vertical movement
+    translate([width, params[1], component_depth])
+    rotate([0, 0, params[3] ? params[3] : 0])
+    #switch_slide();
+
+    if (params[2]) {
+        translate([width, params[1] + switch_label_distance, panel_thickness - text_depth])
+        linear_extrude(height = text_depth + 1)
+        text(params[2], font = label_font, size = switch_label_font_size, halign = "center", valign = "center");
+    }
+}
+
+
+module generate_switches_tactile_sticks(params, width){
+    // params: [x, y, label, position, rotation]
+    // position: "top" (default), "left", "right"
+    // roation: default to 90°
+
+    rotation = params[4] ? params[4] : 90;
+
+    translate([width, params[1], component_depth])
+
+    rotate([0, 0, rotation]){
+        scale([0.9, 0.9, 1])
+        translate([0,2,0])
+        #switch_tactile();
+    }
+}
+
+module generate_switches_tactile(params, width){
+    // params: [x, y, label, position, rotation]
+    // position: "top" (default), "left", "right"
+    // roation: default to 90°
+
+    rotation = params[4] ? params[4] : 90;
+
+    translate([width, params[1], component_depth])
+
+    rotate([0, 0, rotation]){
+        #switch_tactile();
+    }
+
+
+    label_pos = params[3] ? params[3] : "top";
+
+    if (params[2]) {
+        label_x = label_pos == "left"  ? width - 5
+                : label_pos == "right" ? width + 5
+                : width;
+        label_y = label_pos == "top" ? params[1] + switch_label_distance
+                : params[1];
+        label_halign = label_pos == "left"  ? "right"
+                     : label_pos == "right" ? "left"
+                     : "center";
+
+        translate([label_x, label_y, panel_thickness - text_depth])
+        linear_extrude(height = text_depth + 1)
+        text(params[2], font = label_font, size = switch_label_font_size, halign = label_halign, valign = "center");
+    }
+}
+
+module generate_switches_dpdt(params, width){
+    translate([width, params[1], component_depth])
+    rotate([0, 0, params[4] ? params[4] : 0])
+    #switch_dpdt();
 
     translate([width, params[1] + switch_label_distance, panel_thickness - text_depth])
     linear_extrude(height = text_depth + 1)
