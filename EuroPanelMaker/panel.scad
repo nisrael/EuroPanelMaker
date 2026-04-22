@@ -7,6 +7,11 @@ use <components/pot_rd901f.scad>
 use <components/mounting_tab.scad>
 use <components/switch.scad>
 use <components/switch_sr16.scad>
+use <components/switch_dpdt.scad>
+use <components/switch_tactile.scad>
+use <components/display_pcb_61x43.scad>
+use <components/switch_slide.scad>
+use <components/threaded_insert_block_m3.scad>
 use <components/key.scad>
 use <components/spacer.scad>
 use <components/speaker.scad>
@@ -32,23 +37,30 @@ use <fonts/Overpass-ThinItalic.ttf>
 
 eurorack_h = 128.5;
 eurorack_w = 5.08;
+kosmo_h = 200;
+kosmo_w = 25;
+
+format = "eurorack"; // "eurorack" or "kosmo"
+
+panel_h = format == "kosmo" ? kosmo_h : eurorack_h;
+panel_w_unit = format == "kosmo" ? kosmo_w : eurorack_w;
 
 panel_thickness = 2; // thickness
 component_depth = 1;
 text_depth = 1.4;
 
-rib_margin = 8.5;
+rib_margin = format == "kosmo" ? 18 : 8.5;
 rib_thickness = 3;
-    
+
 hp = 6;
-w = hp * eurorack_w;
+w = hp * panel_w_unit;
 c = w / 2;
 
 title = "Test";
 title_font_size = 4.5;
 title_font = "Overpass:style=Bold";
 title_x = w / 2;
-title_y = 118;
+title_y = format == "kosmo" ? 188 : 118;
 title_rotate = 0;
 
 pots = [];
@@ -70,6 +82,16 @@ leds_mm = [];
 jacks_mm = []; 
 switches_mm = [];
 switches_sr16_mm = [];
+switches_dpdt = [];
+switches_dpdt_mm = [];
+switches_tactile = [];
+switches_tactile_mm = [];
+displays = [];
+displays_mm = [];
+switches_slide = [];
+switches_slide_mm = [];
+threaded_inserts = [];
+threaded_inserts_mm = [];
 labels_mm = [];
 keys_mm = [];
 rectangular_holes_mm = []; // [3, 100, x1, y1, x2, y2]
@@ -100,7 +122,7 @@ margin = 0;
 module generatePanel() {
     $fn = $preview ? 20 : 100;
 
-    echo("Panel Maker:", hp = hp, w = w, title = title);   
+    echo("Panel Maker:", format = format, hp = hp, w = w, title = title);
 
     translate([panel_translate_x, 0, panel_translate_z])
     rotate([0, panel_rotate, 0])
@@ -108,10 +130,24 @@ module generatePanel() {
         union(){
             translate([-margin, 0, 0])
             union() {
-                cube([w + margin * 2, eurorack_h, panel_thickness]);
-                
+                cube([w + margin * 2, panel_h, panel_thickness]);
+
                 translate([0, rib_margin, -rib_thickness])
-                cube([w + margin * 2, eurorack_h - rib_margin * 2, rib_thickness]);
+                cube([w + margin * 2, panel_h - rib_margin * 2, rib_thickness]);
+            }
+
+            for (idx = [0 : len(threaded_inserts)]) {
+                if (threaded_inserts[idx]) {
+                    echo("THREADED INSERT:", idx = threaded_inserts[idx]);
+                    generate_threaded_insert_m3(threaded_inserts[idx], panel_w_unit * threaded_inserts[idx][0]);
+                }
+            }
+
+            for (idx = [0 : len(threaded_inserts_mm)]) {
+                if (threaded_inserts_mm[idx]) {
+                    echo("THREADED INSERT (mm):", idx = threaded_inserts_mm[idx]);
+                    generate_threaded_insert_m3(threaded_inserts_mm[idx], threaded_inserts_mm[idx][0]);
+                }
             }
         }
         
@@ -122,7 +158,7 @@ module generatePanel() {
             for (idx = [0 : len(pots)]) {
                 if (pots[idx]) {
                     echo("POT:", idx = pots[idx]);
-                    generate_pots(pots[idx], eurorack_w * pots[idx][0]);
+                    generate_pots(pots[idx], panel_w_unit * pots[idx][0]);
                 }
             }
 
@@ -136,7 +172,7 @@ module generatePanel() {
             for (idx = [0 : len(pots_rd901f)]) {
                 if (pots_rd901f[idx]) {
                     echo("POTS RD901F:", idx = pots_rd901f[idx]);
-                    generate_pots_rd901f(pots_rd901f[idx], eurorack_w * pots_rd901f[idx][0]);
+                    generate_pots_rd901f(pots_rd901f[idx], panel_w_unit * pots_rd901f[idx][0]);
                 }
             }
             
@@ -150,7 +186,7 @@ module generatePanel() {
             for (idx = [0 : len(leds)]) {
                 if (leds[idx]) {
                     echo("LED:", idx = leds[idx]);
-                    generate_leds(leds[idx], eurorack_w * leds[idx][0]);
+                    generate_leds(leds[idx], panel_w_unit * leds[idx][0]);
                 }
             }
 
@@ -164,7 +200,7 @@ module generatePanel() {
             for (idx = [0 : len(jacks)]) {
                 if (jacks[idx]) {
                     echo("JACK:", idx = jacks[idx]);
-                    generate_jacks(jacks[idx], eurorack_w * jacks[idx][0]);
+                    generate_jacks(jacks[idx], panel_w_unit * jacks[idx][0]);
                 }
             }
 
@@ -178,14 +214,14 @@ module generatePanel() {
             for (idx = [0 : len(switches)]) {
                 if (switches[idx]) {
                     echo("SWITCH:", idx = switches[idx]);
-                    generate_switches(switches[idx], eurorack_w * switches[idx][0]);
+                    generate_switches(switches[idx], panel_w_unit * switches[idx][0]);
                 }
             }
             
             for (idx = [0 : len(switches_sr16)]) {
                 if (switches_sr16[idx]) {
                     echo("SWITCH SR16:", idx = switches_sr16[idx]);
-                    generate_switches_sr16(switches_sr16[idx], eurorack_w * switches_sr16[idx][0]);
+                    generate_switches_sr16(switches_sr16[idx], panel_w_unit * switches_sr16[idx][0]);
                 }
             }            
             
@@ -202,11 +238,67 @@ module generatePanel() {
                     generate_switches(switches_mm[idx], switches_mm[idx][0]);
                 }
             }
- 
+
+            for (idx = [0 : len(switches_dpdt)]) {
+                if (switches_dpdt[idx]) {
+                    echo("SWITCH DPDT:", idx = switches_dpdt[idx]);
+                    generate_switches_dpdt(switches_dpdt[idx], panel_w_unit * switches_dpdt[idx][0]);
+                }
+            }
+
+            for (idx = [0 : len(switches_dpdt_mm)]) {
+                if (switches_dpdt_mm[idx]) {
+                    echo("SWITCH DPDT (mm):", idx = switches_dpdt_mm[idx]);
+                    generate_switches_dpdt(switches_dpdt_mm[idx], switches_dpdt_mm[idx][0]);
+                }
+            }
+
+            for (idx = [0 : len(switches_tactile)]) {
+                if (switches_tactile[idx]) {
+                    echo("SWITCH TACTILE:", idx = switches_tactile[idx]);
+                    generate_switches_tactile(switches_tactile[idx], panel_w_unit * switches_tactile[idx][0]);
+                }
+            }
+
+            for (idx = [0 : len(switches_tactile_mm)]) {
+                if (switches_tactile_mm[idx]) {
+                    echo("SWITCH TACTILE (mm):", idx = switches_tactile_mm[idx]);
+                    generate_switches_tactile(switches_tactile_mm[idx], switches_tactile_mm[idx][0]);
+                }
+            }
+
+            for (idx = [0 : len(displays)]) {
+                if (displays[idx]) {
+                    echo("DISPLAY:", idx = displays[idx]);
+                    generate_display_pcb_61x43(displays[idx], panel_w_unit * displays[idx][0]);
+                }
+            }
+
+            for (idx = [0 : len(displays_mm)]) {
+                if (displays_mm[idx]) {
+                    echo("DISPLAY (mm):", idx = displays_mm[idx]);
+                    generate_display_pcb_61x43(displays_mm[idx], displays_mm[idx][0]);
+                }
+            }
+
+            for (idx = [0 : len(switches_slide)]) {
+                if (switches_slide[idx]) {
+                    echo("SWITCH SLIDE:", idx = switches_slide[idx]);
+                    generate_switches_slide(switches_slide[idx], panel_w_unit * switches_slide[idx][0]);
+                }
+            }
+
+            for (idx = [0 : len(switches_slide_mm)]) {
+                if (switches_slide_mm[idx]) {
+                    echo("SWITCH SLIDE (mm):", idx = switches_slide_mm[idx]);
+                    generate_switches_slide(switches_slide_mm[idx], switches_slide_mm[idx][0]);
+                }
+            }
+
              for (idx = [0 : len(keys)]) {
                 if (keys[idx]) {
                     echo("KEY:", idx = keys[idx]);
-                    generate_keys(keys[idx], eurorack_w * keys[idx][0]);
+                    generate_keys(keys[idx], panel_w_unit * keys[idx][0]);
                 }
             }
 
@@ -220,7 +312,7 @@ module generatePanel() {
             for (idx = [0 : len(labels)]) {
                 if (labels[idx]) {
                     echo("LABEL:", idx = labels[idx]);
-                    generate_extra_labels(labels[idx], eurorack_w * labels[idx][0]);
+                    generate_extra_labels(labels[idx], panel_w_unit * labels[idx][0]);
                 }
             }
 
@@ -234,7 +326,7 @@ module generatePanel() {
             for (idx = [0 : len(rectangular_holes)]) {
                 if (rectangular_holes[idx]) {
                     echo("HOLE:", idx = rectangular_holes[idx]);
-                    generate_rectangular_holes(rectangular_holes[idx], eurorack_w * rectangular_holes[idx][0]);
+                    generate_rectangular_holes(rectangular_holes[idx], panel_w_unit * rectangular_holes[idx][0]);
                 }
             }
             
@@ -248,7 +340,7 @@ module generatePanel() {
             for (idx = [0 : len(circular_holes)]) {
                 if (circular_holes[idx]) {
                     echo("HOLE:", idx = circular_holes[idx]);
-                    generate_circular_holes(circular_holes[idx], eurorack_w * circular_holes[idx][0]);
+                    generate_circular_holes(circular_holes[idx], panel_w_unit * circular_holes[idx][0]);
                 }
             }
             
@@ -262,7 +354,7 @@ module generatePanel() {
             for (idx = [0 : len(spacers)]) {
                 if (spacers[idx]) {
                     echo("SPACER:", idx = spacers[idx]);
-                    generate_spacers(spacers[idx], eurorack_w * spacers[idx][0]);
+                    generate_spacers(spacers[idx], panel_w_unit * spacers[idx][0]);
                 }
             }
             
@@ -276,7 +368,7 @@ module generatePanel() {
             for (idx = [0 : len(speakers)]) {
                 if (speakers[idx]) {
                     echo("SPEAKERS:", idx = speakers[idx]);
-                    generate_speakers(speakers[idx], eurorack_w * speakers[idx][0]);
+                    generate_speakers(speakers[idx], panel_w_unit * speakers[idx][0]);
                 }
             }
             
@@ -321,69 +413,84 @@ module generate_title() {
 }
 
 module generate_mounting_holes(params=[2, 95, "Label"]) {
-    if (hp == 1){
-        translate([c, 3, 0])
+    if (format == "kosmo") {
+        // Kosmo: M3 round holes at corners, 7.5mm from edge, 3mm from top/bottom
+        translate([7.5, 3, 0])
         cylinder(r = 1.6, h = 10, center = true);
-        
-        translate([c, eurorack_h - 3, 0])
+
+        translate([7.5, panel_h - 3, 0])
         cylinder(r = 1.6, h = 10, center = true);
-    } else if (hp == 2){
-        hull(){
-            translate([eurorack_w/2, 3, 0])
-            cylinder(r = 1.6, h = 10, center = true);
-            
-            translate([eurorack_w/2 + 3, 3, 0])
-            cylinder(r = 1.6, h = 10, center = true);
-        }
-        
-        hull(){
-            translate([eurorack_w/2, eurorack_h - 3, 0])
-            cylinder(r = 1.6, h = 10, center = true);
-            
-            translate([eurorack_w/2 + 3, eurorack_h - 3, 0])
-            cylinder(r = 1.6, h = 10, center = true);
-        }
+
+        translate([w - 7.5, 3, 0])
+        cylinder(r = 1.6, h = 10, center = true);
+
+        translate([w - 7.5, panel_h - 3, 0])
+        cylinder(r = 1.6, h = 10, center = true);
     } else {
-        hull(){
-            translate([6, 3, 0])
+        if (hp == 1){
+            translate([c, 3, 0])
             cylinder(r = 1.6, h = 10, center = true);
-            
-            translate([9, 3, 0])
+
+            translate([c, panel_h - 3, 0])
             cylinder(r = 1.6, h = 10, center = true);
+        } else if (hp == 2){
+            hull(){
+                translate([eurorack_w/2, 3, 0])
+                cylinder(r = 1.6, h = 10, center = true);
+
+                translate([eurorack_w/2 + 3, 3, 0])
+                cylinder(r = 1.6, h = 10, center = true);
+            }
+
+            hull(){
+                translate([eurorack_w/2, panel_h - 3, 0])
+                cylinder(r = 1.6, h = 10, center = true);
+
+                translate([eurorack_w/2 + 3, panel_h - 3, 0])
+                cylinder(r = 1.6, h = 10, center = true);
+            }
+        } else {
+            hull(){
+                translate([6, 3, 0])
+                cylinder(r = 1.6, h = 10, center = true);
+
+                translate([9, 3, 0])
+                cylinder(r = 1.6, h = 10, center = true);
+            }
+
+            hull(){
+                translate([6, panel_h - 3, 0])
+                cylinder(r = 1.6, h = 10, center = true);
+
+                translate([9, panel_h - 3, 0])
+                cylinder(r = 1.6, h = 10, center = true);
+            }
         }
-        
-        hull(){
-            translate([6, eurorack_h - 3, 0])
-            cylinder(r = 1.6, h = 10, center = true); 
-            
-            translate([9, eurorack_h - 3, 0])
-            cylinder(r = 1.6, h = 10, center = true);  
+
+        if (hp >= 5){
+            hull(){
+                translate([w - 6, 3, 0])
+                cylinder(r = 1.6, h = 10, center = true);
+
+                translate([w - 9, 3, 0])
+                cylinder(r = 1.6, h = 10, center = true);
+            }
+            hull(){
+                translate([w - 6, panel_h - 3, 0])
+                cylinder(r = 1.6, h = 10, center = true);
+
+                translate([w - 9, panel_h - 3, 0])
+                cylinder(r = 1.6, h = 10, center = true);
+            }
         }
     }
-    
-    if (hp >= 5){
-        hull(){
-            translate([w - 6, 3, 0])
-            cylinder(r = 1.6, h = 10, center = true);
-            
-            translate([w - 9, 3, 0])
-            cylinder(r = 1.6, h = 10, center = true);
-        }
-        hull(){
-            translate([w - 6, eurorack_h - 3, 0])
-            cylinder(r = 1.6, h = 10, center = true);
-            
-            translate([w - 9, eurorack_h - 3, 0])
-            cylinder(r = 1.6, h = 10, center = true);
-        }
-    } 
 }
 
 module generate_extra_labels(params, width) {
     translate([width, params[1], panel_thickness - text_depth ])
     rotate([0, 0, params[3] ? params[3] : 0])
     linear_extrude(height = text_depth + 1)
-    text(params[2], font = label_font, size = label_font_size, halign = "center");
+    text(params[2], font = label_font, size = params[4] ? params[4] : label_font_size, halign = "center");
 }
 
 module generate_pots(params, width) {
@@ -445,6 +552,79 @@ module generate_switches(params, width){
     linear_extrude(height = text_depth + 1)
     text(params[2], font = label_font, size = switch_label_font_size, halign = "center", valign = "center");
     
+    translate([width, params[1] - switch_label_distance, panel_thickness - text_depth])
+    linear_extrude(height = text_depth + 1)
+    text(params[3], font = label_font, size = switch_label_font_size, halign = "center", valign = "center");
+}
+
+module generate_threaded_insert_m3(params, xpos) {
+    // params: [x, y]
+    // Block is centered at (xpos, y), glue face on panel back (z=0),
+    // extending behind panel with insert hole accessible from behind.
+    translate([xpos, params[1], 0])
+    threaded_insert_block_m3_panel();
+}
+
+module generate_switches_slide(params, width){
+    // params: [x, y, label, rotation]
+    // Slot is along X by default; use rotation=90 for vertical movement
+    translate([width, params[1], component_depth])
+    rotate([0, 0, params[3] ? params[3] : 0])
+    #switch_slide();
+
+    if (params[2]) {
+        translate([width, params[1] + switch_label_distance, panel_thickness - text_depth])
+        linear_extrude(height = text_depth + 1)
+        text(params[2], font = label_font, size = switch_label_font_size, halign = "center", valign = "center");
+    }
+}
+
+module generate_display_pcb_61x43(params, width){
+    // params: [x, y, label]
+    // (x, y) = center of display window on panel
+    translate([width, params[1], component_depth])
+    #display_pcb_61x43();
+
+    if (params[2]) {
+        translate([width, params[1] + 43 / 2 + 5, panel_thickness - text_depth])
+        linear_extrude(height = text_depth + 1)
+        text(params[2], font = label_font, size = label_font_size, halign = "center", valign = "center");
+    }
+}
+
+module generate_switches_tactile(params, width){
+    // params: [x, y, label, position]
+    // position: "top" (default), "left", "right"
+    translate([width, params[1], component_depth])
+    #switch_tactile();
+
+    label_pos = params[3] ? params[3] : "top";
+
+    if (params[2]) {
+        label_x = label_pos == "left"  ? width - 5
+                : label_pos == "right" ? width + 5
+                : width;
+        label_y = label_pos == "top" ? params[1] + switch_label_distance
+                : params[1];
+        label_halign = label_pos == "left"  ? "right"
+                     : label_pos == "right" ? "left"
+                     : "center";
+
+        translate([label_x, label_y, panel_thickness - text_depth])
+        linear_extrude(height = text_depth + 1)
+        text(params[2], font = label_font, size = switch_label_font_size, halign = label_halign, valign = "center");
+    }
+}
+
+module generate_switches_dpdt(params, width){
+    translate([width, params[1], component_depth])
+    rotate([0, 0, params[4] ? params[4] : 0])
+    #switch_dpdt();
+
+    translate([width, params[1] + switch_label_distance, panel_thickness - text_depth])
+    linear_extrude(height = text_depth + 1)
+    text(params[2], font = label_font, size = switch_label_font_size, halign = "center", valign = "center");
+
     translate([width, params[1] - switch_label_distance, panel_thickness - text_depth])
     linear_extrude(height = text_depth + 1)
     text(params[3], font = label_font, size = switch_label_font_size, halign = "center", valign = "center");
