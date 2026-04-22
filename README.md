@@ -84,7 +84,7 @@ spacers = [
 Add as many components as necessary in each array. Some notes:
 
 - The rotation parameter on any component can be omitted for no rotation
-- The options for jack size is `"35mm"` (for 3.5mm) or `"14in"` (for 1/4 inch) - if omitted, then it will be 3.5mm
+- The options for jack size is `"35mm"` (for 3.5 mm) or `"14in"` (for 1/4 inch) - if omitted, then it will be 3.5 mm
 - The label below parameter for a switch can be omitted for no label below the switch
 
 Finally, generate the panel.
@@ -99,6 +99,7 @@ panel_flipped = true;
 ### Advanced Usage
 A number of variables can be altered. Here is a list with their default values:
 ```
+format = "eurorack";
 margin = 0;
 text_depth = 1.4;
 title_font_size = 4.5;
@@ -122,10 +123,14 @@ labels = [
 ];
 ```
 
+Instead of using the default `eurorack` format, you can use `kosmo` for the [Kosmo format](https://www.lookmumnocomputer.com/modular).
+In this format, the height is 200 mm and 1 hp is 25 mm.
+
 Each component also has an alternative form where the x-coordinate can be defined by millimeters as opposed to HP. This can be accomplished by adding `_mm` to the end of the component name.
 
 ## Examples
 You can use `template.scad` as a starting point for your project.
+For the kosmo format, you can use `template_kosmo.scad`.
 
 I have included my own panels under `examples/benjiaomodular` for reference. Feel free to add a folder and submit a pull request if you'd like to include your own panels. 
 
@@ -156,4 +161,4 @@ A similar image will be displayed:
 
 Look out for misaligned or suspicious renderings. Individual SCAD files are available under `tests/` for further investigation.
 
-NOTE: This will probably be a temporary solution until a more automate testing process is available.
+NOTE: This will probably be a temporary solution until a more automated testing process is available.

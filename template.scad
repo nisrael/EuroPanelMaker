@@ -1,6 +1,7 @@
 include <EuroPanelMaker/panel.scad>
 
-hp = 4;
+format = "eurorack";  // or kosmo
+hp = 4; // for eurorack hp is hp, for kosmo 1 hp is 25 mm
 title = "VCA";
 margin = 0; // Add extra width on each side for support
 
