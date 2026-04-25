@@ -610,8 +610,15 @@ module generate_switches_tactile_sticks(params, width){
 
     rotate([0, 0, rotation]){
         scale([0.9, 0.9, 1])
-        translate([0,2,0])
-        #switch_tactile();
+        translate([0,0,3])
+            translate([0,0,-4]){
+                cylinder(2, 4.5, 4.5);
+                translate([-2.5,0,0])
+                cube([5, 18, 2]);
+            }
+        translate([0, 0, -11.5]){
+            cylinder(h=12.5, r=3);
+        }
     }
 }
 

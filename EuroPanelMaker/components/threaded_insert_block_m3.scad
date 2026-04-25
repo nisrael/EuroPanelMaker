@@ -5,13 +5,13 @@ $fn = $preview ? 20 : 100;
 // Print with the open hole facing up, no supports needed.
 
 insert_od  = 4.5;  // insert outer diameter (common M3 knurled brass insert)
-insert_len = 5.7;  // insert length
-hole_dia   = 4.0;  // hole diameter — slightly under OD for heat-press fit
+insert_len = 6.7;  // insert length
+hole_dia   = 4.2;  // hole diameter — slightly under OD for heat-press fit
                    // adjust ±0.1mm for your printer and insert brand
 wall       = 2.0;  // minimum wall around insert
 
 block_w = insert_od + wall * 2;  // 8.5mm
-block_h = insert_len + 2.0;      // 7.7mm — 2mm solid base under insert
+block_h = insert_len + 9.0;      // 7.7mm — 2mm solid base under insert
 
 chamfer = 0.6;  // entry chamfer at top of hole to guide the insert
 

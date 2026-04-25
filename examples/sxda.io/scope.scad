@@ -10,18 +10,14 @@ margin = 0; // Add extra width on each side for support
 
 text_depth = 0.9;
 title_font_size = 5.5;
-label_font_size = 3.5;
-switch_label_distance = 6;
-switch_label_font_size = 3.5;
-jack_label_font_size = 3.5;
+label_font_size = 4;
+switch_label_distance = 6.5;
+switch_label_font_size = 4;
+jack_label_font_size = 4;
+rib_margin = 21;
 
 leds_mm = [ // x (in HP column), y (mm), diameter (mm)
     [14.25, 97, 3],
-    [97.5, 108.5, 3],
-    [109, 160.5-38-0.75, 3],
-    [109, 160.5-(2*38/3)-0.75, 3],
-    [109, 160.5-(38/3)-0.75, 3],
-    [109, 160.5-0.75, 3]
 ];
 
 jacks = [ // x (in HP column), y (mm), label, size, rotation (degrees)
@@ -30,16 +26,16 @@ jacks = [ // x (in HP column), y (mm), label, size, rotation (degrees)
 ];
 
 switches_tactile_mm = [ // x (mm), y (mm), label, position ("top" default, "left", "right")
-    [97.5, 108.5, "RST", "left", -90],
-    [109, 160.5-38-0.75, "SEL", "left", -45], // 130.16
-    [109, 160.5-(2*38/3)-0.75, "-", "left", -45],
-    [109, 160.5-(38/3)-0.75, "+", "left", -45],
-    [109, 160.5-0.75, "OK", "left", -45]
+    [98.5, 108.5, "RST", "left", 135],
+    [110, 160.5-38-0.75, "S", "left", -45], // 130.16
+    [110, 160.5-(2*38/3)-0.75, "-", "left", -45],
+    [110, 160.5-(38/3)-0.75, "+", "left", -45],
+    [110, 160.5-0.75, "OK", "left", -45]
 ];
 
 switches_slide_mm = [ // x (mm), y (mm), label, rotation
-    [14.25, 157, "CPL"],
-    [14.25, 139, "SEN1"],
+    [14.25, 156.75, "CPL"],
+    [14.25, 138.5, "SEN1"],
     [14.25, 121.5, "SEN2"]
 ];
 
@@ -66,7 +62,9 @@ module display_pcb_61x43() {
     tolerance = 0.3;
     pcb_thickness = 1.6;
     // Display window: rectangular cutout through the panel
-    cube([61 + tolerance * 2, 43 + tolerance * 2, 8], center = true);
+    translate([2, -0.75, 0]){
+      cube([53 + tolerance * 2, 40 + tolerance * 2, 8], center = true);
+    }
 
     // Clearance for display body between display surface and PCB (2.5mm)
     translate([5, -1.5, -2.25])
